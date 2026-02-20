@@ -1,0 +1,36 @@
+/**
+ * NOTE: This is a backup/dummy file for LOCAL DEVELOPMENT ONLY.
+ * Strategy: Disk Storage (File System).
+ * * Reason: This version attempts to write files to the 'uploads/images'
+ * directory. This will fail on Vercel due to its
+ * Read-Only and Stateless file system, leading to 'ENOENT' errors.
+ * Use this ONLY for local testing where a persistent 'uploads' folder exists.
+ */
+
+import multer from "multer";
+import { v4 as uuidv4 } from "uuid";
+
+const MIME_TYPE_MAP = {
+  "image/png": "png",
+  "image/jpeg": "jpeg",
+  "image/jpg": "jpg",
+};
+
+export const fileUpload = multer({
+  // limits: 500000, // 500 KB limit
+  // limits: 2000000, // 2MB limit (2,000,000 bytes)
+  storage: multer.diskStorage({
+    destination: (req, file, cb) => {
+      cb(null, "uploads/images");
+    },
+    filename: (req, file, cb) => {
+      const ext = MIME_TYPE_MAP[file.mimetype];
+      cb(null, `${uuidv4()}.${ext}`);
+    },
+  }),
+  fileFilter: (req, file, cb) => {
+    const isValid = !!MIME_TYPE_MAP[file.mimetype]; // `!!` does implicit type casting of undefined(null) to boolean(true/false)
+    let error = isValid ? null : new Error("Invalid mime type!");
+    cb(error, isValid);
+  },
+});
